@@ -18,60 +18,112 @@ class Guru extends CI_Controller {
 		get_breadcrumb();
 		$this->load->model('M_'.$this->parents,'mod');
 		$this->load->library('form_validation');
-		$this->load->library('Datatables'); 
+		$this->load->library('Datatables');
+	}
+
+	private function _require_admin() {
+		if ((int)$this->session->userdata('role') !== 1) {
+			http_response_code(403);
+			$this->output->set_content_type('application/json')->set_output(json_encode([
+				'status'  => FALSE,
+				'message' => 'Akses Ditolak: Hanya Admin TU yang dapat mengelola Data Guru.'
+			]));
+			exit;
+		}
 	}
 
 	public function index(){
+		$this->breadcrumb->append_crumb('Data Master', 'School_finance/siswa');
+		$this->breadcrumb->append_crumb('Data Guru', $this->parents);
 
-		$this->breadcrumb->append_crumb('SI Keuangan ','Beranda');
-		$this->breadcrumb->append_crumb($this->parents,$this->parents);
+		$data['title']    = 'Data Guru & Pendidik | SMK DUMMY KIPE';
+		$data['judul']    = 'Data Guru & Pendidik';
+		$data['icon']     = $this->icon;
+		$data['can_edit'] = ((int)$this->session->userdata('role') === 1);
 
-		$data['title']	= $this->parents.' | SI Keuangan ';
-		$data['judul']	= $this->parents;
-		$data['icon']	= $this->icon;
-
-	$this->template->views('Backend/'.$this->parents.'/v_'.$this->parents,$data);
+		$this->template->views('Backend/'.$this->parents.'/v_'.$this->parents, $data);
 	}
 
-	function getData (){
+	function getData(){
 		header('Content-Type:application/json');
 		echo $this->mod->getAllData();
 	}
 
-
 	public function edit($id){
-		$data = $this->M_General->getByID($this->table,'id',$id,'id')->row();
-		echo json_encode($data);
+		$data = $this->db->get_where($this->table, ['id' => (int)$id])->row();
+		$this->output->set_content_type('application/json')->set_output(json_encode($data));
 	}
 
 	function Simpan(){
-        $insert = array(
-                    'name'  	=> filter_string(ucwords($this->input->post('nama'),TRUE)),
-                    'sex'		=> $this->input->post('gender',TRUE),
-                    'nip' 		=> $this->input->post('nip',TRUE),
-                    'bidang'	=> filter_string($this->input->post('bidang',TRUE)),
-                    'alamat'	=> filter_string($this->input->post('alamat',TRUE)),
-                    'status'	=> filter_string($this->input->post('status',TRUE)),
-                    'number'	=> filter_string($this->input->post('telepon',TRUE))
-                );
+		$this->_require_admin();
 
-        $insert = $this->M_General->insert($this->table,$insert);
-        $data['status'] = TRUE;
-        $this->output->set_content_type('application/json')->set_output(json_encode($data));
+		$insert = array(
+			'name'   => filter_string($this->input->post('nama', TRUE)),
+			'sex'    => filter_string($this->input->post('gender', TRUE)) ?: 'Pria',
+			'nip'    => filter_string($this->input->post('nip', TRUE)),
+			'bidang' => filter_string($this->input->post('bidang', TRUE)),
+			'alamat' => filter_string($this->input->post('alamat', TRUE)),
+			'status' => filter_string($this->input->post('status', TRUE)) ?: 'Aktif',
+			'number' => filter_string($this->input->post('telepon', TRUE))
+		);
+
+		$this->M_General->insert($this->table, $insert);
+		$this->output->set_content_type('application/json')->set_output(json_encode(['status' => TRUE]));
 	}
 
 	function Ubah(){
-        $insert = array(
-                    'name'  	=> filter_string(ucwords($this->input->post('nama'),TRUE)),
-                    'sex'		=> $this->input->post('gender',TRUE),
-                    'nip' 		=> $this->input->post('nip',TRUE),
-                    'bidang'	=> filter_string($this->input->post('bidang',TRUE)),
-                    'alamat'	=> filter_string($this->input->post('alamat',TRUE)),
-                    'status'	=> filter_string($this->input->post('status',TRUE)),
-                    'number'	=> filter_string($this->input->post('telepon',TRUE))
-                );
-        $insert = $this->M_General->update($this->table,$insert,'id',$this->input->post('id'));
-        $data['status'] = TRUE;
-        $this->output->set_content_type('application/json')->set_output(json_encode($data));
+		$this->_require_admin();
+
+		$id = (int)$this->input->post('id');
+		$old = $this->db->get_where($this->table, ['id' => $id])->row_array();
+		$newName = filter_string($this->input->post('nama', TRUE));
+
+		$update = array(
+			'name'   => $newName,
+			'sex'    => filter_string($this->input->post('gender', TRUE)) ?: ($old['sex'] ?? 'Pria'),
+			'nip'    => filter_string($this->input->post('nip', TRUE)),
+			'bidang' => filter_string($this->input->post('bidang', TRUE)),
+			'alamat' => filter_string($this->input->post('alamat', TRUE)),
+			'status' => filter_string($this->input->post('status', TRUE)) ?: 'Aktif',
+			'number' => filter_string($this->input->post('telepon', TRUE))
+		);
+		$this->M_General->update($this->table, $update, 'id', $id);
+
+		// Sinkronkan nama wali kelas jika guru ini menjadi wali kelas
+		if ($old && $old['name'] !== $newName) {
+			$this->db->where('wali', $old['name'])->update('kelas', ['wali' => $newName]);
+		}
+
+		$this->output->set_content_type('application/json')->set_output(json_encode(['status' => TRUE]));
+	}
+
+	function Hapus($id){
+		$this->_require_admin();
+
+		$id = (int)$id;
+		$guru = $this->db->get_where($this->table, ['id' => $id])->row_array();
+		if (!$guru) {
+			$this->output->set_content_type('application/json')->set_output(json_encode(['status' => FALSE, 'message' => 'Data guru tidak ditemukan.']));
+			return;
+		}
+		$hasGaji = $this->db->where('id_guru', $id)->count_all_results('gaji');
+		if ($hasGaji > 0) {
+			$this->output->set_content_type('application/json')->set_output(json_encode([
+				'status'  => FALSE,
+				'message' => 'Guru ini tidak dapat dihapus karena sudah memiliki riwayat pembayaran gaji/honor (integritas audit). Ubah status menjadi Cuti atau Berhenti.'
+			]));
+			return;
+		}
+		$isWali = $this->db->where('wali', $guru['name'])->count_all_results('kelas');
+		if ($isWali > 0) {
+			$this->output->set_content_type('application/json')->set_output(json_encode([
+				'status'  => FALSE,
+				'message' => 'Guru ini masih tercatat sebagai Wali Kelas. Ganti Wali Kelas terlebih dahulu di menu Data Kelas.'
+			]));
+			return;
+		}
+
+		$this->db->where('id', $id)->delete($this->table);
+		$this->output->set_content_type('application/json')->set_output(json_encode(['status' => TRUE]));
 	}
 }

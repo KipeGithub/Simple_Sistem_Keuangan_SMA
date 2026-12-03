@@ -12,7 +12,9 @@ class M_Lainnya extends CI_Model {
 	function getDetailData($detail =''){
 		$this->datatables->select("id, DATE_FORMAT(tanggal,'%d-%m-%Y - %H:%i:%s WIB') AS Tgl, nominal, jenis, keterangan");
 		$this->datatables->from('lainnya');
-		$this->datatables->where('sekarang', $detail);
+		if (!empty($detail)) {
+			$this->datatables->where('sekarang', $detail);
+		}
 		return $this->datatables->generate();
 	}
 }

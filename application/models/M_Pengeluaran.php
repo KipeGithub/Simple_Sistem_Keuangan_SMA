@@ -1,24 +1,20 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
-class M_Pengeluaran  extends CI_Model {
+class M_Pengeluaran extends CI_Model {
 
 	function getAllData(){
-		$this->datatables->select("id,sekarang,DATE_FORMAT(s.tanggal,'%d-%m-%Y') AS Tgl, Sum(s.nominal) AS Total");
-		$this->datatables->from('pengeluaran as s');
-		$this->datatables->group_by("DATE_FORMAT(s.tanggal,'%Y-%m-%d')");
+		$this->datatables->select("id, DATE_FORMAT(tanggal,'%d-%m-%Y') AS Tgl, jenis, keterangan, nominal");
+		$this->datatables->from('pengeluaran');
 		return $this->datatables->generate();
 	}
 
 	function getDetailData($detail =''){
-		$this->datatables->select("id,DATE_FORMAT(s.tanggal,'%d-%m-%Y - %H:%m:%s WIB') AS Tgl,nominal,jenis,keterangan");
-		$this->datatables->from('pengeluaran as s');
-		$this->datatables->where('sekarang',$detail);
+		$this->datatables->select("id, DATE_FORMAT(tanggal,'%d-%m-%Y - %H:%i:%s WIB') AS Tgl, nominal, jenis, keterangan");
+		$this->datatables->from('pengeluaran');
+		if (!empty($detail)) {
+			$this->datatables->where('sekarang', $detail);
+		}
 		return $this->datatables->generate();
 	}
-	
-
 }
-
-/* End of file m_Menu_1.php */
-/* Location: ./application/models/m_Menu_1.php */

@@ -9,7 +9,7 @@
         <div class="progress" style="height: 3px; margin: 5px 0;">
           <div class="progress-bar" style="width: 100%; background-color: #0F294A;"></div>
         </div>
-        <span class="progress-description" style="font-size: 10px; color: #94a3b8;">Bulan <?= date('F Y') ?></span>
+        <span class="progress-description" style="font-size: 10px; color: #94a3b8;">Bulan <?= bulan((int)date('n')) . ' ' . date('Y') ?></span>
       </div>
     </div>
   </div>

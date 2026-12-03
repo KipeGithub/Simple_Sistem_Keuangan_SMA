@@ -18,7 +18,7 @@
         <h3 class="box-title" style="font-weight: 700; color: #0F294A;">
           <i class="fa fa-user-circle-o"></i> Daftar Akun Pengguna Sekolah (SMK DUMMY KIPE)
         </h3>
-        <div class="box-tools pull-right">
+        <div class="box-tools" style="position: static;">
           <button type="button" class="btn btn-sm btn-primary" data-toggle="modal" data-target="#modalTambahUser" style="background-color: #0F294A; border-color: #0F294A;">
             <i class="fa fa-plus-circle"></i> Tambah Pengguna Baru
           </button>
@@ -26,16 +26,16 @@
       </div>
 
       <div class="box-body">
-        <div class="callout callout-info" style="border-left-color: #0F294A; background-color: #f0f9ff; color: #0369a1; border-radius: 6px; padding: 10px 15px; margin-bottom: 20px;">
-          <h5 style="margin: 0 0 5px 0; font-weight: 700;"><i class="fa fa-shield"></i> Pembagian 4 Hak Akses Resmi Sekolah:</h5>
-          <span class="label label-primary" style="background-color: #0F294A;">1. Admin TU</span> Mengelola Data Master & Akun Pengguna &nbsp;|&nbsp;
-          <span class="label label-success" style="background-color: #0D6E52;">2. Bendahara</span> Transaksi Kas Masuk (SPP/Tabungan) & Kas Keluar (Gaji/Operasional) &nbsp;|&nbsp;
-          <span class="label label-warning" style="background-color: #d97706;">3. Kepala Sekolah</span> Monitoring Eksekutif & Laporan (Read-Only) &nbsp;|&nbsp;
-          <span class="label label-default" style="background-color: #64748b;">4. Wali Murid</span> Portal Mandiri Tagihan Siswa
+        <div class="callout callout-info" style="border-left-color: #0F294A; background-color: #f0f9ff; color: #0369a1; border-radius: 6px; padding: 10px 15px; margin-bottom: 18px;">
+          <h5 style="margin: 0 0 6px 0; font-weight: 700;"><i class="fa fa-shield"></i> Pembagian 4 Hak Akses Resmi Sekolah:</h5>
+          <span class="label label-primary" style="background-color: #0F294A;">1. Admin TU</span> Data Master &amp; Akun Pengguna &nbsp;|&nbsp;
+          <span class="label label-success" style="background-color: #0D6E52;">2. Bendahara</span> Transaksi Kas Masuk &amp; Kas Keluar &nbsp;|&nbsp;
+          <span class="label label-warning" style="background-color: #d97706;">3. Kepala Sekolah</span> Monitoring &amp; Laporan (Read-Only) &nbsp;|&nbsp;
+          <span class="label label-default" style="background-color: #64748b;">4. Wali Murid</span> Portal Mandiri Siswa
         </div>
 
         <div class="table-responsive">
-          <table class="table table-bordered table-striped table-hover tabel">
+          <table class="table table-bordered table-striped table-hover tabel" style="width: 100%;">
             <thead style="background: #0F294A; color: #fff; font-size: 12.5px;">
               <tr>
                 <th width="40" class="text-center">No</th>
@@ -43,24 +43,24 @@
                 <th>Alamat Email</th>
                 <th>Peran Akun</th>
                 <th width="90" class="text-center">Status</th>
-                <th width="140" class="text-center">Aksi</th>
+                <th width="145" class="text-center">Aksi</th>
               </tr>
             </thead>
             <tbody>
               <?php $no = 1; foreach ($users as $u): ?>
-              <?php 
+              <?php
                 $roleBadge = 'label-default';
                 $roleLabel = 'Wali Murid';
-                if ($u['role'] == 1) {
-                  $roleBadge = 'label-primary';
-                  $roleLabel = 'Admin TU';
-                } elseif ($u['role'] == 2) {
-                  $roleBadge = 'label-success';
-                  $roleLabel = 'Bendahara';
-                } elseif ($u['role'] == 3) {
-                  $roleBadge = 'label-warning';
-                  $roleLabel = 'Kepala Sekolah';
-                }
+                if ($u['role'] == 1) { $roleBadge = 'label-primary'; $roleLabel = 'Admin TU'; }
+                elseif ($u['role'] == 2) { $roleBadge = 'label-success'; $roleLabel = 'Bendahara'; }
+                elseif ($u['role'] == 3) { $roleBadge = 'label-warning'; $roleLabel = 'Kepala Sekolah'; }
+                $safeUser = [
+                  'id'     => (int)$u['id'],
+                  'name'   => $u['name'],
+                  'email'  => $u['email'],
+                  'role'   => (int)$u['role'],
+                  'active' => $u['active'],
+                ];
               ?>
               <tr>
                 <td class="text-center"><?= $no++ ?></td>
@@ -71,9 +71,7 @@
                   <?php endif; ?>
                 </td>
                 <td><?= htmlspecialchars($u['email']) ?></td>
-                <td>
-                  <span class="label <?= $roleBadge ?>" style="font-size: 11px; padding: 4px 8px;"><?= $roleLabel ?></span>
-                </td>
+                <td><span class="label <?= $roleBadge ?>" style="font-size: 11px; padding: 4px 8px;"><?= $roleLabel ?></span></td>
                 <td class="text-center">
                   <?php if ($u['active'] == '1'): ?>
                     <span class="label label-success"><i class="fa fa-check"></i> Aktif</span>
@@ -82,16 +80,16 @@
                   <?php endif; ?>
                 </td>
                 <td class="text-center">
-                  <button type="button" class="btn btn-xs btn-default" onclick='editUser(<?= json_encode($u) ?>)' title="Edit Akun">
+                  <button type="button" class="btn btn-xs btn-default" onclick='editUser(<?= htmlspecialchars(json_encode($safeUser), ENT_QUOTES, "UTF-8") ?>)' title="Edit Akun">
                     <i class="fa fa-edit text-blue"></i>
                   </button>
-                  <button type="button" class="btn btn-xs btn-default" onclick='resetUserPassword(<?= $u['id'] ?>, "<?= htmlspecialchars($u['name']) ?>")' title="Atur Ulang Sandi">
+                  <button type="button" class="btn btn-xs btn-default" onclick="resetUserPassword(<?= (int)$u['id'] ?>, '<?= htmlspecialchars(addslashes($u['name']), ENT_QUOTES, 'UTF-8') ?>')" title="Atur Ulang Sandi">
                     <i class="fa fa-key text-yellow"></i>
                   </button>
                   <?php if ($u['id'] != $this->session->userdata('id')): ?>
-                    <a href="<?= base_url('Pengguna/hapus/' . $u['id']) ?>" class="btn btn-xs btn-default" onclick="return confirm('Apakah Anda yakin ingin menghapus akun pengguna ini?')" title="Hapus Akun">
+                    <button type="button" class="btn btn-xs btn-default" onclick="hapusUser(<?= (int)$u['id'] ?>, '<?= htmlspecialchars(addslashes($u['name']), ENT_QUOTES, 'UTF-8') ?>')" title="Hapus Akun">
                       <i class="fa fa-trash text-red"></i>
-                    </a>
+                    </button>
                   <?php endif; ?>
                 </td>
               </tr>
@@ -116,7 +114,7 @@
         <div class="modal-body">
           <div class="form-group">
             <label>Nama Lengkap Pegawai / Wali <span class="text-danger">*</span></label>
-            <input type="text" name="name" class="form-control" required placeholder="Contoh: Bpk. Bambang Irawan, S.Kom">
+            <input type="text" name="name" class="form-control" required placeholder="Contoh: Ibu Dewi Lestari">
           </div>
           <div class="form-group">
             <label>Alamat Email <span class="text-danger">*</span></label>
@@ -125,9 +123,9 @@
           <div class="form-group">
             <label>Peran Sekolah (Role) <span class="text-danger">*</span></label>
             <select name="role" class="form-control" required>
-              <option value="1">1. Admin TU (Kelola Data Master & Akun Pengguna)</option>
-              <option value="2">2. Bendahara (Kelola Kas Masuk & Kas Keluar)</option>
-              <option value="3">3. Kepala Sekolah (Monitoring & Laporan Keuangan)</option>
+              <option value="1">1. Admin TU (Kelola Data Master &amp; Akun Pengguna)</option>
+              <option value="2">2. Bendahara (Kelola Kas Masuk &amp; Kas Keluar)</option>
+              <option value="3">3. Kepala Sekolah (Monitoring &amp; Laporan Keuangan)</option>
               <option value="4">4. Wali Murid (Akses Portal Tagihan Siswa)</option>
             </select>
           </div>
@@ -137,9 +135,7 @@
           </div>
           <div class="form-group">
             <div class="checkbox">
-              <label>
-                <input type="checkbox" name="active" value="1" checked> Aktifkan akun langsung
-              </label>
+              <label><input type="checkbox" name="active" value="1" checked> Aktifkan akun langsung</label>
             </div>
           </div>
         </div>
@@ -174,21 +170,19 @@
           <div class="form-group">
             <label>Peran Sekolah (Role) <span class="text-danger">*</span></label>
             <select name="role" id="edit_role" class="form-control" required>
-              <option value="1">1. Admin TU (Kelola Data Master & Akun Pengguna)</option>
-              <option value="2">2. Bendahara (Kelola Kas Masuk & Kas Keluar)</option>
-              <option value="3">3. Kepala Sekolah (Monitoring & Laporan Keuangan)</option>
+              <option value="1">1. Admin TU (Kelola Data Master &amp; Akun Pengguna)</option>
+              <option value="2">2. Bendahara (Kelola Kas Masuk &amp; Kas Keluar)</option>
+              <option value="3">3. Kepala Sekolah (Monitoring &amp; Laporan Keuangan)</option>
               <option value="4">4. Wali Murid (Akses Portal Tagihan Siswa)</option>
             </select>
           </div>
           <div class="form-group">
-            <label>Kata Sandi Baru <small class="text-muted">(Kosongkan jika tidak ingin mengubah sandi)</small></label>
+            <label>Kata Sandi Baru <small class="text-muted">(Kosongkan jika tidak diubah)</small></label>
             <input type="password" name="password" class="form-control" placeholder="Biarkan kosong jika tidak diubah" minlength="6">
           </div>
           <div class="form-group">
             <div class="checkbox">
-              <label>
-                <input type="checkbox" name="active" id="edit_active" value="1"> Status Akun Aktif
-              </label>
+              <label><input type="checkbox" name="active" id="edit_active" value="1"> Status Akun Aktif</label>
             </div>
           </div>
         </div>
@@ -242,5 +236,20 @@
     $('#reset_user_info').html('Atur ulang kata sandi baru untuk pengguna: <strong>' + name + '</strong>');
     $('#modalResetPassword').modal('show');
   }
-</script>
 
+  function hapusUser(id, name) {
+    Swal.fire({
+      title: 'Hapus Akun Pengguna?',
+      text: 'Akun "' + name + '" akan dihapus permanen dari sistem.',
+      type: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#dc2626',
+      confirmButtonText: 'Ya, Hapus!',
+      cancelButtonText: 'Batal'
+    }).then(function(result){
+      if (result.value) {
+        window.location.href = "<?= base_url('Pengguna/hapus/') ?>" + id;
+      }
+    });
+  }
+</script>

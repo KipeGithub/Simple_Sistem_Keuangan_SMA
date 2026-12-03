@@ -106,5 +106,14 @@
     border: 1px solid #cbd5e1 !important;
     padding: 4px 8px !important;
   }
+  .box-header:before, .box-header:after {
+    display: none !important;
+  }
+  .table > tbody > tr > td.text-right {
+    white-space: nowrap;
+  }
+  .table > tbody > tr > td.text-center {
+    white-space: nowrap;
+  }
 </style>
 
